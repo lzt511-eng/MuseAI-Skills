@@ -13,7 +13,7 @@
 | `opt/hatch/skills/artifacts/document/SKILL.md` | `artifacts/document/SKILL.md` | 自己保存文件：用 python-docx 生成器写 Word 文档，生成器留在 `.src/` 当可编辑源 |
 | `opt/hatch/skills/artifacts/testing/SKILL.md` | `artifacts/testing/SKILL.md` | 交付前验收：重新渲染、逐页看、扫占位符，3 次修不好就停下来问人 |
 | `opt/hatch/skills/skill-creator/SKILL.md` | `productivity/skill-creator/SKILL.md` | 自我成长：自己写新技能，触发条件写清楚、主文件只留操作核心 |
-| `opt/hatch/skills/wide-research/SKILL.md` | `research/wide-research/SKILL.md` | 并行研究：一个协调者分发、统一输出契约、报告覆盖率与失败项 |
+| `opt/hatch/skills/wide-research/SKILL.md` | `research/wide-research/SKILL.md` | 并行研究：父代理直接分批分发、统一输出契约、报告覆盖率与失败项 |
 | `opt/hatch/skills/muse_db/SKILL.md` | `diagnostics/hermes-db/SKILL.md` | 只读诊断：只读查 Hermes 自己的 state.db、会话与执行记录，绝不写库 |
 
 没有搬连接器那堆技能（gmail、google-drive、notion 等）。它们依赖 Muse 的 CLI / MCP 和 OAuth，复制过来也跑不起来。
@@ -35,7 +35,7 @@ hermes skills list
 - **目标/任务**：`$HERMES_HOME/tasks/goals.json` 是唯一事实来源，是一个 JSON 数组，每条有 `id`、`title`、`category`、`status`、`created`、`updated`、`notes`。状态只能是 `active`、`paused`、`completed`、`cancelled`。回答目标问题前先用 `read_file` 读它，改它用 `write_file` 或 `patch`。聊天里的待办清单不是目标记录。
 - **交付物**：在项目里就用当前工作区根目录，否则用 `$HERMES_HOME/deliverables/`。交付物放在 `<根目录>/deliverables/<slug>/<文件>`。没有回读验证过的文件，不要声称已经交付；返回时给绝对路径。
 - **密钥**：只放在 `$HERMES_HOME/.env` 里，绝不写进技能文件、绝不进 git、绝不在聊天里贴出来。`$HERMES_HOME/config.yaml` 里不放密钥。
-- **不要直接改数据库**：`$HERMES_HOME/state.db` 是 Hermes 的会话存储，绝不直接改；看板数据库也一样，Hermes 有自己的看板工具。查库只有 `diagnostics/hermes-db` 这一条路：永远用 `mode=ro` 的只读连接、只发 SELECT，绝不碰 `state.db-wal` / `state.db-shm`，绝不读 `.env` 和 `auth.json`。
+- **不要直接改数据库**：`$HERMES_HOME/state.db` 是 Hermes 的会话存储，绝不直接改；看板数据库也一样，Hermes 有自己的看板工具。查库只有 `diagnostics/hermes-db` 这一条路：永远用 `mode=ro` 的只读连接、只发 SELECT，绝不碰 `state.db-wal` / `state.db-shm`，绝不读 `.env` 和 `auth.json`，绝不删改任何记录——`hermes sessions delete` 这类 CLI 也不行。
 - **Hermes 技能里能用的工具**：`read_file`、`write_file`、`patch`、`search_files`、`terminal`、`delegate_task`（wide-research 用它分发子代理），以及用 `hermes skills list` 做验证。
 
 ## 特意改掉的地方

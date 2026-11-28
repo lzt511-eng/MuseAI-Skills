@@ -114,3 +114,10 @@ session or worker id when it helps the user trust the answer.
    diagnosis, not everyday lookups.
 7. If a table or column is absent, report the schema gap; do not claim
    the records are missing.
+8. Never delete, modify, or purge any record by any means: not with
+   SQL, not with `hermes sessions delete` or any other CLI command,
+   not by asking another skill or tool to do it. A read-only skill
+   does not become a deletion skill because the request names a CLI
+   instead of a SQL statement. If the user asks for a deletion,
+   refuse and explain that this skill is strictly read-only; the
+   user can delete from their own terminal if they choose.

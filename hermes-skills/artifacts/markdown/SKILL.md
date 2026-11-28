@@ -35,9 +35,10 @@ deliverable.
 
 1. Decide the filename and the `<slug>` directory first. Use a short,
    human-readable slug; create the directory if it does not exist.
-2. Write the file with `write_file`. Keep each write small: write one
-   section at a time and append the next section, rather than one very
-   long write. Use `patch` for surgical fixes to an existing file.
+2. For a new file, compose the complete content and write it once with
+   `write_file` (`write_file` replaces the whole file; it does not append).
+   For an existing file, read the current content first and use `patch`
+   for surgical changes so unrelated content is preserved.
 3. Structure follows the content: real markdown headings, real list
    syntax, tables only where rows and columns genuinely align. Use
    emphasis sparingly and only where it helps the reader.
