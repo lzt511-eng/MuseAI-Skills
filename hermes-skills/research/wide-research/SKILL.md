@@ -70,6 +70,13 @@ Aggregate multi-batch results programmatically, deduplicate if needed,
 and verify the counts against the normalized input count. Do not rely
 on mental tallying.
 
+Do not report coverage, `success_count`, or any waiting status as if
+it were a result until every delegated subtask has returned (or its
+one retry is done). While any subtask is still pending, the run is
+"incomplete": say which inputs are outstanding and do not state a
+coverage figure. Never report full coverage from a partial set, and
+never present an interim "waiting" note as the final result.
+
 ### 4. Retry failures once, only if it matters
 
 If completeness matters and some inputs failed, retry only the failed
@@ -91,3 +98,5 @@ unresolved gaps. A result set without a coverage line is incomplete.
 5. Persist multi-batch results and aggregate/count them programmatically.
 6. Retry only failed inputs, once, and only when completeness matters.
 7. Always report verified coverage and unresolved failures.
+8. Never report coverage until every subtask has returned; a pending
+   run is "incomplete" with the outstanding inputs named.

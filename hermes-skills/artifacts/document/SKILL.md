@@ -50,6 +50,10 @@ deliverable.
 
 ## Verification
 
+Detect the renderer before generating: check `soffice` and `pdftoppm`
+are installed and record which one is available. Do not generate first
+and discover the renderer is missing at verification time.
+
 Follow the artifact-testing skill before returning the path:
 
 1. If LibreOffice is installed, render the document to PDF with
@@ -57,8 +61,10 @@ Follow the artifact-testing skill before returning the path:
    rasterise it with `pdftoppm` and read every page image.
 2. If LibreOffice or `pdftoppm` is not installed, say so plainly and
    fall back to read-back plus a structure check (title set, heading
-   styles used, list numbering real). Never claim a visual check that
-   did not happen.
+   styles used, list numbering real). Report two separate verdicts —
+   content/structure and visual. A missing renderer means the verdict
+   is "downgraded acceptance (content/structure only)". Never claim a
+   visual check that did not happen.
 3. Placeholder scan: search the document text for TODO, lorem,
    placeholder, `[insert`, `xxx` runs, and sample rows the user never
    asked for. Anything found is fixed, not shipped.
@@ -72,3 +78,5 @@ Follow the artifact-testing skill before returning the path:
    bullet character for a list.
 4. Never return a path while a verification gate fails.
 5. Never claim a visual check that did not happen.
+6. Report content/structure and visual as separate verdicts; a missing
+   renderer is downgraded acceptance, never a visual pass.

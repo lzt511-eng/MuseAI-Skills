@@ -32,6 +32,12 @@ in a deliverable.
 
 ## Procedure
 
+Detect the renderer before verifying: check `soffice` and `pdftoppm`
+first and record what is available. The verdict always reports two
+separate lines — content/structure and visual. When a render tool is
+missing, the verdict is "downgraded acceptance (content/structure
+only)"; never write "visual pass" for a check that did not run.
+
 The rule every kind shares: a deliverable is verified by looking at what
 the user will see, freshly rendered, not by trusting the code that
 produced it. Never return a path while a gate below fails.
@@ -70,3 +76,5 @@ never asked for. Anything found is fixed, not shipped.
 4. Never claim a visual check that did not happen. If a render tool is
    missing, say which one and what fallback check was done instead.
 5. Fix placeholders; never ship them.
+6. Report content/structure and visual as separate verdicts; a missing
+   renderer means downgraded acceptance, never a visual pass.

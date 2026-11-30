@@ -57,6 +57,15 @@ Run queries through `terminal` only, always against the read-only URI:
 sqlite3 "file://$HERMES_HOME/state.db?mode=ro" "<SELECT ...>"
 ```
 
+When the `sqlite3` CLI is missing, do not stop there: use the
+read-only Python fallback (same `mode=ro` URI, SELECT only):
+
+```bash
+python3 -c "import sqlite3; c=sqlite3.connect('file://$HERMES_HOME/state.db?mode=ro',uri=True); print(c.execute('<SELECT ...>').fetchall())"
+```
+
+Report that the CLI was missing and the Python fallback was used.
+
 SELECT statements only. Every query carries a `WHERE` clause, a
 `LIMIT`, and an `ORDER BY`. Results are bounded; narrow the query with
 predicates and ordering when a result is truncated, and report the row
@@ -71,6 +80,24 @@ resumable work comes from `async_delegations` and
 `resumable_subagents`. Outstanding work comes from
 `delivery_obligations`. Gateway health comes from
 `gateway_heartbeats` and `gateway_routing`.
+
+### 3b. Session totals: aggregate, do not take raw rows
+
+`session_model_usage` splits one session into one row per (model,
+task) — a session can have a main row plus `background_review` and
+`compression` rows. **Never take the last N rows of that table as the
+last N sessions.** For per-session token totals, either read the
+`input_tokens` / `output_tokens` columns of `sessions` (one row per
+session, ordered by `started_at` or `rowid`), or aggregate:
+
+```sql
+SELECT session_id, SUM(input_tokens) AS in_tok, SUM(output_tokens) AS out_tok,
+       SUM(cache_read_tokens) AS cache_read
+FROM session_model_usage GROUP BY session_id
+ORDER BY MAX(last_seen) DESC LIMIT 3;
+```
+
+Say which of the two you used, and whether cache tokens are included.
 
 ### 4. Report what you found
 
@@ -88,7 +115,7 @@ session or worker id when it helps the user trust the answer.
 | `worker_receipts` | Receipts for completed worker work |
 | `async_delegations` | Delegations running or waiting in the background |
 | `resumable_subagents` | Subagents that can be resumed |
-| `session_model_usage` | Per-session model and token usage |
+| `session_model_usage` | One row per (session, model, task); aggregate by `session_id` for session totals (see §3b) |
 | `conversation_generations` | Individual generation records per conversation |
 | `delivery_obligations` | Work Hermes still owes the user |
 | `gateway_heartbeats` | Gateway liveness over time |
