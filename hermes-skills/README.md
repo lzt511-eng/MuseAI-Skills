@@ -1,8 +1,8 @@
 # Hermes 技能（由 Muse 技能改写）
 
-这 9 个技能是从 Muse / Hatch 技能快照（本仓库 `opt/hatch/skills/`，68 个技能）里挑出来、按 Hermes 的做法改写过的。它们不是官方 Hermes 技能，也不是把 Muse 的技能原样复制过来——Muse 的技能依赖 Muse 自己的运行时工具和后端，照搬到 Hermes 上跑不起来。这里的每一份都已经把 Muse 专用的部分换成了 Hermes 的文件操作和工具。
+这 10 个技能里，9 个是从 Muse / Hatch 技能快照（本仓库 `opt/hatch/skills/`，68 个技能）里挑出来、按 Hermes 的做法改写过的，另 1 个（网页看板）是原创做法。它们不是官方 Hermes 技能，也不是把 Muse 的技能原样复制过来——Muse 的技能依赖 Muse 自己的运行时工具和后端，照搬到 Hermes 上跑不起来。改写的那 9 份都已经把 Muse 专用的部分换成了 Hermes 的文件操作和工具；看板那份从一开始就是按 Hermes 的做法写的。
 
-## 改了哪 9 个
+## 改了哪 10 个
 
 | Muse 原版 | Hermes 版 | 给 Hermes 的能力 |
 |---|---|---|
@@ -15,6 +15,7 @@
 | `opt/hatch/skills/skill-creator/SKILL.md` | `productivity/skill-creator/SKILL.md` | 自我成长：自己写新技能，触发条件写清楚、主文件只留操作核心 |
 | `opt/hatch/skills/wide-research/SKILL.md` | `research/wide-research/SKILL.md` | 并行研究：父代理直接分批分发、统一输出契约、报告覆盖率与失败项 |
 | `opt/hatch/skills/muse_db/SKILL.md` | `diagnostics/hermes-db/SKILL.md` | 只读诊断：只读查 Hermes 自己的 state.db、会话与执行记录，绝不写库 |
+| —（原创，做法取自 Muse 的看板） | `artifacts/dashboard/SKILL.md` | 自己做网页：从真实台账取数，生成自包含 HTML 看板，端口访问或嵌进网站 |
 
 没有搬连接器那堆技能（gmail、google-drive、notion 等）。它们依赖 Muse 的 CLI / MCP 和 OAuth，复制过来也跑不起来。
 
@@ -27,9 +28,9 @@ cp -r hermes-skills/* "$HERMES_HOME/skills/"
 hermes skills list
 ```
 
-`hermes skills list` 里能看到这 9 个就装好了，不需要重启。
+`hermes skills list` 里能看到这 10 个就装好了，不需要重启。
 
-## 共用约定（9 个技能都按同一套来）
+## 共用约定（10 个技能都按同一套来）
 
 - **记忆**：`$HERMES_HOME/MEMORY.md` 是整理过的长期记忆，没有就新建；`$HERMES_HOME/memories/<YYYY-MM-DD>.md` 是每日笔记；`$HERMES_HOME/memory/people/<名字>.md` 和 `$HERMES_HOME/memory/groups/<名字>.md` 只记用户亲口说过的人和群。
 - **目标/任务**：`$HERMES_HOME/tasks/goals.json` 是唯一事实来源，是一个 JSON 数组，每条有 `id`、`title`、`category`、`status`、`created`、`updated`、`notes`。状态只能是 `active`、`paused`、`completed`、`cancelled`。回答目标问题前先用 `read_file` 读它，改它用 `write_file` 或 `patch`。聊天里的待办清单不是目标记录。
@@ -48,7 +49,7 @@ hermes skills list
 
 ## 限制
 
-- 只复制 Markdown 不会获得 Muse 的后端能力。这 9 份是按 Hermes 现有能力改写的操作说明，不是把 Muse 的记忆库、目标库、产物系统搬过来。
+- 只复制 Markdown 不会获得 Muse 的后端能力。这 10 份是按 Hermes 现有能力写的操作说明（其中 9 份由 Muse 技能改写，1 份看板技能是原创做法），不是把 Muse 的记忆库、目标库、产物系统搬过来。
 - 连接器技能没有搬，Hermes 想接 gmail、Google Drive 这类服务要另外按 Hermes 的方式接。
 - Word 文档的目视检查需要装 LibreOffice（`soffice`）和 `pdftoppm`。没装的话，技能会明说没做目视检查，只做回读和结构检查，绝不谎称检查过。
 - 每个技能都尽量控制在 120 行以内，写的是“什么时候用、按什么步骤做、有什么硬规则”，不是领域教程。细节如果以后变多，再拆到 `references/` 里。
